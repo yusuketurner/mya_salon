@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>店舗一覧 改善案｜MYA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* ========== 共通 ========== */
+:root{--gold:#c8ab5f;--gold-deep:#76591a;--cream:#f8f3eb;--ink:#1b1814;--line:#e2d8c6;--mute:#665e52;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.65 Jost,"Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif}
+a{color:inherit}ul{list-style:none;margin:0;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ========== ヘッダー（現サイトの構成のまま） ========== */
+.proto{margin:0;background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:6px 8px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1168px;margin:auto;padding:14px 24px;min-height:84px}
+.logo{font-size:30px;letter-spacing:.2em;text-decoration:none;line-height:1}
+.logo img{display:block;height:42px;width:auto;max-width:170px}
+.head nav{display:flex;gap:26px;text-align:center}
+.head nav a{text-decoration:none;font-size:15px;line-height:1.4;padding:6px 0}
+.head nav small{display:block;font-size:13px;color:var(--mute)}
+.head nav [aria-current]{box-shadow:0 2px 0 var(--gold)}
+.head details{display:none}
+
+/* ========== 見出し・絞り込み ========== */
+h2{text-align:center;font-size:40px;line-height:1.2;letter-spacing:.1em;font-weight:400;margin:44px 0 28px}
+h2 span{display:block;font-size:16px;letter-spacing:.1em;color:var(--mute);margin-top:4px}
+.finder{max-width:860px;margin:0 auto 48px}
+.finder input[type=search]{width:100%;height:54px;border:0;border-radius:27px;background:var(--cream);padding:0 26px;font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
+.finder input[type=search]::placeholder{color:var(--mute)}
+.box{border:1px solid var(--line);margin-top:16px;padding:20px 26px 12px;display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border:1px solid var(--gold);border-radius:22px;font-size:15px;transition:background .15s}
+.chip small{font-size:13px;color:var(--mute)}
+.chip:hover span{background:var(--cream)}
+.chip input:checked+span{background:var(--gold);font-weight:500}
+.chip input:checked+span small{color:inherit}
+.chip input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.status{display:flex;justify-content:space-between;align-items:center;margin:0;border-top:1px solid var(--line);padding-top:8px;min-height:52px}
+.status button{font:inherit;font-size:15px;background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer;color:inherit}
+
+/* ========== エリア帯 ========== */
+.band{background:var(--cream);padding:0 0 48px;margin-top:20px}
+.band+.band{margin-top:64px}
+.band h4{font-size:26px;font-weight:700;letter-spacing:.08em;line-height:1;margin:0 0 28px;text-align:center;transform:translateY(-50%);margin-bottom:14px}
+.band h4 small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--mute);margin-left:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}
+
+/* ========== 店舗カード（要素と並びは現サイトと同じ） ========== */
+.salon{background:#fff;display:flex;flex-direction:column}
+.badges{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px;font-size:13px;line-height:1}
+.badges span{border:1px solid var(--line);padding:5px 9px;color:var(--gold-deep)}
+.photo{display:grid;place-items:center;text-decoration:none;font-size:19px;aspect-ratio:340/185;background:#ece2cf;overflow:hidden;color:var(--gold-deep);text-align:center}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.photo:hover img{transform:scale(1.04)}
+.data{padding:16px 16px 12px;text-align:center;flex:1;display:flex;flex-direction:column}
+.data h3{font-size:24px;line-height:1.3;font-weight:500;letter-spacing:.04em;margin:0}
+.data h3 a{text-decoration:none}
+.data h3 small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.addr{font-size:14px;line-height:1.6;margin:4px 0 12px;flex:1}
+.addr a{display:block;padding:4px 0;text-decoration-color:var(--gold);text-underline-offset:3px}
+.tel{display:grid;place-items:center;min-height:46px;border:1px solid var(--gold);font-size:19px;letter-spacing:.04em;text-decoration:none;color:var(--gold-deep)}
+.tel:hover{background:var(--cream)}
+.btns{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:15px}
+.btns a{display:grid;place-items:center;min-height:46px;text-decoration:none}
+.btns a:hover{background:var(--cream)}
+.btns .book{grid-column:1/-1;margin:0 16px;background:var(--gold);font-weight:500;font-size:16px;min-height:50px;transition:background .15s}
+.btns .book:hover{background:var(--ink);color:#fff}
+.btns a:last-child{box-shadow:-1px 0 0 var(--line)}
+
+/* ========== 下部（現サイトの構成のまま） ========== */
+.links{background:var(--gold);padding:48px 0}
+.links .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:center}
+.links b{font-size:24px;font-weight:400;letter-spacing:.1em}
+.links p{margin:4px 0 14px;font-size:15px}
+.links a{display:inline-grid;place-items:center;min-height:44px;width:160px;max-width:100%;border:1px solid var(--ink);text-decoration:none}
+.links a:hover{background:var(--ink);color:#fff}
+footer{text-align:center;padding:28px 24px 90px;font-size:13px;color:var(--mute)}
+.float{position:fixed;right:0;bottom:0;z-index:9;background:var(--ink);color:#fff;text-decoration:none;min-height:54px;padding:0 26px;display:grid;place-items:center;font-weight:500}
+
+@media(max-width:1020px){
+ .head nav{display:none}.head details{display:block;position:relative}
+ .head summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center}
+ .head details div{position:absolute;right:0;top:100%;z-index:10;background:#fff;box-shadow:0 8px 24px #0002;padding:8px 20px;width:200px}
+ .head details a{display:block;padding:10px 0;text-decoration:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .wrap{padding:0 16px}.head{padding:6px 16px;min-height:60px}.proto{font-size:12px}
+ .logo img{height:28px}
+ h2{font-size:30px;margin:24px 0 16px}h2 span{font-size:15px}
+ .box{padding:14px 14px 6px;margin-top:12px}.finder{margin-bottom:36px}
+ fieldset{gap:6px}.chip span{padding:0 13px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:20px}
+ .photo{aspect-ratio:340/150}
+ .band{padding-bottom:32px}.band+.band{margin-top:44px}.band h4{font-size:23px}
+ .links .wrap{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<p class="proto">デザイン改善案のプロトタイプです（公開ページではありません）</p>
+<header class="head">
+  <a class="logo" href="https://m-y-a.jp/"><img src="https://m-y-a.jp/images/common/logo.svg" alt="MYA" onerror="this.replaceWith(this.alt)"></a>
+  <nav aria-label="メイン"><a href="https://m-y-a.jp/">TOP<small>トップ</small></a><a href="https://m-y-a.jp/salon/" aria-current="page">SALON<small>店舗一覧</small></a><a href="https://m-y-a.jp/first/">FIRST<small>初めての方へ</small></a><a href="https://m-y-a.jp/style/">STYLE<small>スタイル</small></a><a href="https://m-y-a.jp/coupon/">COUPON<small>クーポン</small></a><a href="https://m-y-a.jp/product/">PRODUCT<small>美容商品</small></a><a href="https://m-y-a.jp/blog/">BLOG<small>ブログ</small></a><a href="https://m-y-a.jp/recruit/">RECRUIT<small>採用情報</small></a><a href="https://m-y-a.jp/contact/">CONTACT<small>お問合せ</small></a></nav>
+  <details><summary>メニュー</summary><div><a href="https://m-y-a.jp/">トップ</a><a href="https://m-y-a.jp/first/">初めての方へ</a><a href="https://m-y-a.jp/style/">スタイル</a><a href="https://m-y-a.jp/coupon/">クーポン</a><a href="https://m-y-a.jp/product/">美容商品</a><a href="https://m-y-a.jp/blog/">ブログ</a><a href="https://m-y-a.jp/recruit/">採用情報</a><a href="https://m-y-a.jp/contact/">お問合せ</a></div></details>
+</header>
+
+<main>
+  <div class="wrap">
+    <h2>SALON<span>店舗一覧</span></h2>
+    <!-- 絞り込み：現在のタブ（HAIR / EYE / Head cure）の位置に置く。選択肢はJSが店舗カードから自動で作る -->
+    <form class="finder" id="finder" hidden>
+      <input type="search" id="kw" placeholder="店名・住所で検索（例：竜王、上石田）" aria-label="店名・住所で検索">
+      <div class="box">
+        <fieldset id="f-area"><legend>エリア</legend></fieldset>
+        <fieldset id="f-menu"><legend>メニュー</legend></fieldset>
+        <p class="status"><span id="count" aria-live="polite"></span><button type="button" id="clear" hidden>条件をクリア</button></p>
+      </div>
+    </form>
+  </div>
+
+  <div id="salons">
+    <div class="band"><div class="wrap">
+      <!-- ▼ WordPressのループ出力（1店舗＝1件。件数・順番・中身とも現サイトのまま） -->
+      <ul class="grid" id="salon-list">
+        <li class="salon">
+          <div class="badges"><span>BRIDAL</span><span>HAIR</span><span>NAIL</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/bridal/ryuo/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2025/03/%E7%AB%9C%E7%8E%8B%E5%A4%96%E8%A6%B3ver2-340x185.jpg" alt="Ryuo" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/bridal/ryuo/">Ryuo</a></h3>
+            <p class="addr">山梨県甲斐市西八幡4446-2</p>
+            <a class="tel" href="tel:055-276-7173">TEL.055-276-7173</a>
+          </div>
+          <div class="btns"><a class="book" href="https://rzR8wI.b-merit.jp/6n8yra/web/login">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/bridal/ryuo/">店舗情報</a><a href="https://m-y-a.jp/salon/bridal/ryuo/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>BRIDAL</span><span>EYE</span><span>HAIR</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/bridal/shikishima/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2017/10/IMG_2396-e1506925969931-340x185.jpg" alt="Shikishima" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/bridal/shikishima/">Shikishima</a></h3>
+            <p class="addr">山梨県甲斐市長塚38-1</p>
+            <a class="tel" href="tel:055-267-3000">TEL.055-267-3000</a>
+          </div>
+          <div class="btns"><a class="book" href="https://rzR8wI.b-merit.jp/ygcbrd/web/login">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/bridal/shikishima/">店舗情報</a><a href="https://m-y-a.jp/salon/bridal/shikishima/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>BRIDAL</span><span>HAIR</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/bridal/showa/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2016/12/New%E6%98%AD%E5%92%8C%E5%BA%9750-340x185.jpg" alt="Showa" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/bridal/showa/">Showa</a></h3>
+            <p class="addr">山梨県中巨摩郡昭和町西条4242-1</p>
+            <a class="tel" href="tel:055-268-1550">TEL.055-268-1550</a>
+          </div>
+          <div class="btns"><a class="book" href="https://rzR8wI.b-merit.jp/mtw340/web/login">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/bridal/showa/">店舗情報</a><a href="https://m-y-a.jp/salon/bridal/showa/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>BRIDAL</span><span>EYE</span><span>HAIR</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/bridal/kose/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2016/12/thumb05-340x185.jpg" alt="Kose" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/bridal/kose/">Kose</a></h3>
+            <p class="addr">山梨県甲府市上町1180-4</p>
+            <a class="tel" href="tel:055-298-4006">TEL.055-298-4006</a>
+          </div>
+          <div class="btns"><a class="book" href="https://rzR8wI.b-merit.jp/jrwiz2/web/login">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/bridal/kose/">店舗情報</a><a href="https://m-y-a.jp/salon/bridal/kose/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>HAIR</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/hair/wado/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2016/12/thumb03-340x185.jpg" alt="Wado" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/hair/wado/">Wado</a></h3>
+            <p class="addr">山梨県甲府市国玉町334-4</p>
+            <a class="tel" href="tel:055-288-8544">TEL.055-288-8544</a>
+          </div>
+          <div class="btns"><a class="book" href="https://rzR8wI.b-merit.jp/zmdo62/web/login">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/hair/wado/">店舗情報</a><a href="https://m-y-a.jp/salon/hair/wado/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>HAIR</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/hair/lea/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2024/07/S__5881895-340x185.jpg" alt="Léa" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/hair/lea/">Léa</a></h3>
+            <p class="addr">山梨県中巨摩郡昭和町西条3802-2 1F</p>
+            <a class="tel" href="tel:055-287-7588">TEL.055-287-7588</a>
+          </div>
+          <div class="btns"><a class="book" href="">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/hair/lea/">店舗情報</a><a href="https://m-y-a.jp/salon/hair/lea/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>HAIR</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/hair/noll%e3%80%80%e3%80%80/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2021/11/NOLL-8-2-340x185.jpg" alt="NOLL" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/hair/noll%e3%80%80%e3%80%80/">NOLL</a></h3>
+            <p class="addr">山梨県甲府市上石田1-410-13</p>
+            <a class="tel" href="tel:055-267-5120">TEL.055-267-5120</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/slnH000566202/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/hair/noll%e3%80%80%e3%80%80/">店舗情報</a><a href="https://m-y-a.jp/salon/hair/noll%e3%80%80%e3%80%80/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>HAIR</span><span>Men&#x27;s Salon</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/hair/%ef%bd%8c%ef%bd%89%ef%bd%94/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2022/12/065A6162-340x185.jpg" alt="ＬＩＴ" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/hair/%ef%bd%8c%ef%bd%89%ef%bd%94/">ＬＩＴ</a></h3>
+            <p class="addr">山梨県甲府市住吉2-6-17</p>
+            <a class="tel" href="tel:055-269-9088">TEL.055-269-9088</a>
+          </div>
+          <div class="btns"><a class="book" href="https://QRQSMJ.b-merit.jp/ebwpha/web/login">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/hair/%ef%bd%8c%ef%bd%89%ef%bd%94/">店舗情報</a><a href="https://m-y-a.jp/salon/hair/%ef%bd%8c%ef%bd%89%ef%bd%94/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>HAIR</span><span>Men&#x27;s Salon</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/hair/good-shape/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2026/03/B259233764-1-340x185.jpg" alt="GOOD SHAPE" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/hair/good-shape/">GOOD SHAPE</a></h3>
+            <p class="addr">山梨県中巨摩郡昭和町西条1532-3</p>
+            <a class="tel" href="tel:055-244-2818">TEL.055-244-2818</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/slnH000804084/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/hair/good-shape/">店舗情報</a><a href="https://m-y-a.jp/salon/hair/good-shape/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>EYE</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/eye/reve/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2026/07/R%C3%A9ve%E3%83%98%E3%83%83%E3%83%80%E3%83%BC2-340x185.jpg" alt="eyelash/eyebrow Réve" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/eye/reve/">eyelash/eyebrow Réve</a></h3>
+            <p class="addr">山梨県甲府市上石田3丁目6-30 1F</p>
+            <a class="tel" href="tel:055-236-9303">TEL.055-236-9303</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000820971/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/eye/reve/">店舗情報</a><a href="https://m-y-a.jp/salon/eye/reve/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>EYE</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/eye/eyelash%e3%80%80an/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2024/02/eyelash-an%E3%83%98%E3%83%83%E3%83%80%E3%83%BC-340x185.png" alt="eyelash an" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/eye/eyelash%e3%80%80an/">eyelash an</a></h3>
+            <p class="addr">山梨県中巨摩郡昭和町清水新居1680</p>
+            <a class="tel" href="tel:055-249-8288">TEL.055-249-8288</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000696146/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/eye/eyelash%e3%80%80an/">店舗情報</a><a href="https://m-y-a.jp/salon/eye/eyelash%e3%80%80an/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>EYE</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/eye/grace-lash-%e7%ab%9c%e7%8e%8b%e5%ba%97/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2024/04/Grace-lash%E3%83%98%E3%83%83%E3%83%80%E3%83%BC-340x185.png" alt="Grace lash Ryuo" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/eye/grace-lash-%e7%ab%9c%e7%8e%8b%e5%ba%97/">Grace lash Ryuo</a></h3>
+            <p class="addr">山梨県甲斐市西八幡4446-2</p>
+            <a class="tel" href="tel:055-276-7173">TEL.055-276-7173</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000707769/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/eye/grace-lash-%e7%ab%9c%e7%8e%8b%e5%ba%97/">店舗情報</a><a href="https://m-y-a.jp/salon/eye/grace-lash-%e7%ab%9c%e7%8e%8b%e5%ba%97/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>EYE</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/eye/grace-lash-shikishima/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2024/04/Grace-lash%E3%83%98%E3%83%83%E3%83%80%E3%83%BC-340x185.png" alt="Grace lash shikishima" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/eye/grace-lash-shikishima/">Grace lash shikishima</a></h3>
+            <p class="addr">山梨県甲斐市長塚38-1 【MYA敷島店・店舗内】</p>
+            <a class="tel" href="tel:055-267-3000">TEL.055-267-3000</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000566203/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/eye/grace-lash-shikishima/">店舗情報</a><a href="https://m-y-a.jp/salon/eye/grace-lash-shikishima/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>EYE</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/hair/grace-lash%e2%8b%86-showa/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2024/04/Grace-lash%E3%83%98%E3%83%83%E3%83%80%E3%83%BC-340x185.png" alt="Grace lash showa" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/hair/grace-lash%e2%8b%86-showa/">Grace lash showa</a></h3>
+            <p class="addr">山梨県中巨摩郡昭和町西条4242-1 【MYA昭和店・店舗内】</p>
+            <a class="tel" href="tel:055-268-1550">TEL.055-268-1550</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000595704/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/hair/grace-lash%e2%8b%86-showa/">店舗情報</a><a href="https://m-y-a.jp/salon/hair/grace-lash%e2%8b%86-showa/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>EYE</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/eye/grace-lash%e3%80%80%e5%b0%8f%e7%80%ac%e5%ba%97/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2024/04/Grace-lash%E3%83%98%E3%83%83%E3%83%80%E3%83%BC-340x185.png" alt="Grace lash kose" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/eye/grace-lash%e3%80%80%e5%b0%8f%e7%80%ac%e5%ba%97/">Grace lash kose</a></h3>
+            <p class="addr">山梨県甲府市上町1180-4 【MYA小瀬店・店舗内2階】</p>
+            <a class="tel" href="tel:055-298-4006">TEL.055-298-4006</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000394379/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/eye/grace-lash%e3%80%80%e5%b0%8f%e7%80%ac%e5%ba%97/">店舗情報</a><a href="https://m-y-a.jp/salon/eye/grace-lash%e3%80%80%e5%b0%8f%e7%80%ac%e5%ba%97/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>Head cure</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/head-cure/calm-ryuo%e3%80%90head-cure%e3%80%91/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2016/12/R4.9%E6%9C%88%E7%AB%9C%E7%8E%8B%E5%BA%97%E5%86%85%E8%A3%854-340x185.jpg" alt="calm ryuo" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/head-cure/calm-ryuo%e3%80%90head-cure%e3%80%91/">calm ryuo</a></h3>
+            <p class="addr">山梨県甲斐市西八幡4446-2 【MYA竜王店・店舗内】</p>
+            <a class="tel" href="tel:055-276-7173">TEL.055-276-7173</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000608819/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/head-cure/calm-ryuo%e3%80%90head-cure%e3%80%91/">店舗情報</a><a href="https://m-y-a.jp/salon/head-cure/calm-ryuo%e3%80%90head-cure%e3%80%91/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>Head cure</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/head-cure/calm-showa%e3%80%90head-spa%e3%80%91/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2022/07/%E3%83%98%E3%83%83%E3%83%89%E3%82%AD%E3%83%A5%E3%82%A2%E3%80%808-340x185.jpg" alt="calm showa" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/head-cure/calm-showa%e3%80%90head-spa%e3%80%91/">calm showa</a></h3>
+            <p class="addr">山梨県中巨摩郡昭和町西条4242-1 【MYA昭和店・店舗内】</p>
+            <a class="tel" href="tel:055-268-1550">TEL.055-268-1550</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000531420/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/head-cure/calm-showa%e3%80%90head-spa%e3%80%91/">店舗情報</a><a href="https://m-y-a.jp/salon/head-cure/calm-showa%e3%80%90head-spa%e3%80%91/#tab03">メニュー</a></div>
+        </li>
+        <li class="salon">
+          <div class="badges"><span>Head cure</span></div>
+          <a class="photo" href="https://m-y-a.jp/salon/head-cure/calm-shikishima%e3%80%90head-cure%e3%80%91/"><img src="https://m-y-a.jp/wp/wp-content/uploads/2022/07/B005275515_219-164.jpg" alt="calm shikishima" width="340" height="185" loading="lazy" onerror="this.replaceWith(this.alt)"></a>
+          <div class="data">
+            <h3><a href="https://m-y-a.jp/salon/head-cure/calm-shikishima%e3%80%90head-cure%e3%80%91/">calm shikishima</a></h3>
+            <p class="addr">山梨県甲斐市長塚38-1 【MYA敷島店・店舗内】</p>
+            <a class="tel" href="tel:055-267-3000">TEL.055-267-3000</a>
+          </div>
+          <div class="btns"><a class="book" href="https://beauty.hotpepper.jp/kr/slnH000584941/">ネット予約・空席確認</a><a href="https://m-y-a.jp/salon/head-cure/calm-shikishima%e3%80%90head-cure%e3%80%91/">店舗情報</a><a href="https://m-y-a.jp/salon/head-cure/calm-shikishima%e3%80%90head-cure%e3%80%91/#tab03">メニュー</a></div>
+        </li>
+      </ul>
+      <!-- ▲ ループここまで -->
+    </div></div>
+  </div>
+
+  <div class="links"><div class="wrap">
+    <div><b>BLOG</b><p>各店から様々な情報を配信しております</p><a href="https://m-y-a.jp/blog/">ブログ</a></div>
+    <div><b>COUPON</b><p>WEB限定のお得なクーポン配信中</p><a href="https://m-y-a.jp/coupon/">クーポン</a></div>
+    <div><b>VOICE</b><p>お客様の想いをお届けします</p><a href="https://m-y-a.jp/blog/customer_voice/">お客様の声</a></div>
+  </div></div>
+</main>
+<footer>Copyright (C) 2016 MYA Co.,Ltd. All right reserved</footer>
+<a class="float" id="float" href="#finder" hidden>店舗をさがす</a>
+
+<script>
+{
+/* ---- 組み込み時に合わせる場所：左の役割に対応する、現テーマのクラス名へ書き換える ---- */
+const SEL={list:'#salon-list',card:'.salon',badge:'.badges span',name:'h3 a',addr:'.addr',tel:'.tel',book:'.book'};
+/* 店名のローマ字に添える日本語（ない店舗は何も付かない） */
+const JA={ryuo:'竜王店',shikishima:'敷島店',showa:'昭和店',kose:'小瀬店'};
+/* バッジの表示名（ここにない新しいバッジは、そのままの名前で選択肢に出る） */
+const LABEL={HAIR:'ヘア',EYE:'まつ毛・眉','Head cure':'ヘッドキュア',"Men's Salon":'メンズ',BRIDAL:'着付け・ブライダル',NAIL:'ネイル'};
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,c,x)=>{const n=document.createElement(t); if(c)n.className=c; if(x!=null)n.textContent=x; return n};
+const uniq=a=>[...new Set(a)];
+const norm=s=>s.normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,'');
+
+/* 1. 店舗カードを読み取る。市町村は住所から自動で判定 */
+const shops=$$(SEL.card,$(SEL.list)).map(c=>{
+  const name=$(SEL.name,c), addr=$(SEL.addr,c), tel=$(SEL.tel,c), book=$(SEL.book,c);
+  const full=addr.textContent.normalize('NFKC').trim(), [place,note='']=full.split(/\s*(?=【)/);
+  const area=(place.replace(/^山梨県/,'').replace(/^[^市町村]+?郡/,'').match(/^.+?[市町村]/)||['その他'])[0];
+  const title=name.textContent.normalize('NFKC').trim(); name.textContent=title;
+  const ja=JA[title.toLowerCase().split(/\s+/).pop()]||'';
+  if(ja) name.append(el('small','',ja));
+  const a=el('a','',place); a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place);
+  addr.replaceChildren(a); if(note) addr.append(note);
+  if(tel) tel.href=tel.getAttribute('href').replace(/\s/g,'');
+  if(book&&!book.getAttribute('href')&&tel){book.textContent='電話で予約'; book.href=tel.href}  // 予約URL未設定の店舗
+  return{c,area,tel:tel?tel.href:title,menus:$$(SEL.badge,c).map(b=>b.textContent.trim()),text:norm(title+ja+full)};
+});
+
+/* 2. エリアごとの帯に分け、同じ電話番号（＝同じ建物）の店舗を隣に並べる */
+const tels=uniq(shops.map(s=>s.tel)), areas=uniq(shops.map(s=>s.area)), menus=uniq([...Object.keys(LABEL),...shops.flatMap(s=>s.menus)]).filter(m=>shops.some(s=>s.menus.includes(m)));
+const bands=areas.map(a=>{
+  const b=el('section','band'), w=el('div','wrap'), h=el('h4','',a), n=el('small'), u=el('ul','grid');
+  h.append(n); w.append(h,u); b.append(w);
+  const own=shops.filter(s=>s.area===a).sort((x,y)=>tels.indexOf(x.tel)-tels.indexOf(y.tel));
+  u.append(...own.map(s=>s.c));
+  return{b,n,own};
+});
+$('#salons').replaceChildren(...bands.map(x=>x.b));
+
+/* 3. 選択肢を作る */
+const chip=(name,value,label,n)=>{const l=el('label','chip'), i=el('input'), s=el('span','',label); i.type='checkbox'; i.name=name; i.value=value; s.append(el('small','',n)); l.append(i,s); return l};
+$('#f-area').append(...areas.map(a=>chip('area',a,a,shops.filter(s=>s.area===a).length)));
+$('#f-menu').append(...menus.map(m=>chip('menu',m,LABEL[m]||m,shops.filter(s=>s.menus.includes(m)).length)));
+
+/* 4. 絞り込み（同じ項目内は「いずれか」、項目どうしは「両方」） */
+const form=$('#finder'), kw=$('#kw'), on=n=>$$(`[name=${n}]:checked`,form).map(i=>i.value);
+function apply(){
+  const a=on('area'), m=on('menu'), k=norm(kw.value); let total=0;
+  bands.forEach(({b,n,own})=>{
+    let c=0;
+    own.forEach(s=>{const ok=(!a.length||a.includes(s.area))&&(!m.length||m.some(x=>s.menus.includes(x)))&&s.text.includes(k); s.c.hidden=!ok; c+=ok});
+    b.hidden=!c; n.textContent=c+'件'; total+=c;
+  });
+  const any=a.length||m.length||k;
+  $('#count').textContent=total?`${total}件を表示中`:'条件に合う店舗がありません。条件を減らしてください。';
+  $('#clear').hidden=!any;
+  const p=new URLSearchParams(); a.forEach(x=>p.append('area',x)); m.forEach(x=>p.append('menu',x));
+  try{history.replaceState(null,'',(p+''?'?'+p:location.pathname))}catch(_){}
+}
+const q=new URLSearchParams(location.search);
+$$('.chip input',form).forEach(i=>i.checked=q.getAll(i.name).includes(i.value));
+form.addEventListener('input',apply);
+form.addEventListener('submit',e=>e.preventDefault());
+$('#clear').addEventListener('click',()=>{$$('.chip input',form).forEach(i=>i.checked=false); kw.value=''; apply()});
+form.hidden=false; apply();
+
+/* 5. 右下の固定ボタン：絞り込みが画面から外れたら表示 */
+new IntersectionObserver(([x])=>$('#float').hidden=x.isIntersecting||x.boundingClientRect.top>0).observe(form);
+}
+</script>
+</body>
+</html>
